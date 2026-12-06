@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251d">
+  <title>SORE GROUPE INTERNATIONAL — Boutique</title>
+  <style>
+    :root{--ink:#14251d;--green:#176b45;--gold:#e7b84b;--paper:#f6f7f3;--muted:#66736b}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
+    header{background:var(--ink);color:white;padding:18px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{font-weight:800;letter-spacing:1px;font-size:20px}.brand span{color:var(--gold)}
+    nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:#e9eee9;text-decoration:none;font-size:14px}
+    .hero{padding:70px max(5vw,20px);background:linear-gradient(120deg,#10251d,#1d6544);color:white}
+    .hero-inner{max-width:1100px;margin:auto}.eyebrow{color:var(--gold);font-weight:bold;text-transform:uppercase;letter-spacing:2px;font-size:12px}
+    h1{font-size:clamp(34px,6vw,58px);line-height:1.05;max-width:720px;margin:14px 0}
+    .hero p{color:#dce8df;max-width:580px;line-height:1.7}
+    .btn{display:inline-block;border:0;border-radius:8px;padding:13px 18px;background:var(--gold);color:#18251d;text-decoration:none;font-weight:700;cursor:pointer}
+    main{max-width:1100px;margin:auto;padding:42px 20px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    h2{font-size:28px;margin:0 0 8px}.muted{color:var(--muted);line-height:1.6}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px}
+    .card{background:white;border:1px solid #e4e9e3;border-radius:14px;overflow:hidden}
+    .visual{height:155px;display:grid;place-items:center;background:#e8eee8;font-size:48px}
+    .card-body{padding:16px}.card h3{margin:0 0 8px;font-size:17px}.price{font-weight:800;color:var(--green);margin:12px 0}
+    .card button{width:100%;background:var(--green);color:white;border:0;border-radius:8px;padding:11px;font-weight:bold;cursor:pointer}
+    .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:34px}
+    .info article{background:white;padding:20px;border-radius:12px;border:1px solid #e4e9e3}
+    footer{background:var(--ink);color:#dce8df;padding:28px 20px;text-align:center;font-size:13px}
+    .cart{position:fixed;right:18px;bottom:18px;background:var(--gold);color:var(--ink);border:0;border-radius:30px;padding:14px 18px;font-weight:800;box-shadow:0 5px 20px #0002;cursor:pointer}
+    @media(max-width:600px){.hero{padding-top:48px;padding-bottom:48px}nav{gap:12px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">SORE <span>GROUPE</span> INTERNATIONAL</div>
+    <nav><a href="#boutique">Boutique</a><a href="#paiement">Paiement</a><a href="#contact">Contact</a></nav>
+  </header>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Votre commerce, partout au Burkina Faso</div>
+      <h1>Bienvenue chez SORE GROUPE INTERNATIONAL</h1>
+      <p>Découvrez nos produits électroniques, téléphones et accessoires. Une boutique simple, accessible sur téléphone et ordinateur.</p>
+      <a class="btn" href="#boutique">Découvrir la boutique</a>
+    </div>
+  </section>
+  <main>
+    <section id="boutique">
+      <div class="section-head"><div><h2>Nos produits</h2><div class="muted">Catalogue de démonstration — les articles et prix seront personnalisés.</div></div></div>
+      <div class="grid" id="products">
+        <article class="card"><div class="visual">📱</div><div class="card-body"><h3>Téléphones</h3><div class="muted">Smartphones et téléphones</div><div class="price">Prix sur demande</div><button onclick="addToCart('Téléphones')">Ajouter au panier</button></div></article>
+        <article class="card"><div class="visual">🎧</div><div class="card-body"><h3>Accessoires</h3><div class="muted">Écouteurs, chargeurs et câbles</div><div class="price">Prix sur demande</div><button onclick="addToCart('Accessoires')">Ajouter au panier</button></div></article>
+        <article class="card"><div class="visual">💻</div><div class="card-body"><h3>Équipements électroniques</h3><div class="muted">Équipements et appareils</div><div class="price">Prix sur demande</div><button onclick="addToCart('Équipements électroniques')">Ajouter au panier</button></div></article>
+      </div>
+    </section>
+    <section id="paiement" class="info">
+      <article><h3>Paiement mobile</h3><p class="muted">Orange Money, Moov Money et Wave : activation et confirmation manuelles à configurer avant les ventes réelles.</p></article>
+      <article><h3>Paiement à la livraison</h3><p class="muted">Possibilité de prévoir le paiement en espèces à la réception, selon la zone de livraison.</p></article>
+      <article><h3>Commande</h3><p class="muted">Le panier permet de préparer une demande. Les coordonnées et le processus de commande seront ajoutés à la prochaine étape.</p></article>
+    </section>
+    <section id="contact" style="margin-top:36px"><h2>Contact</h2><p class="muted">Les coordonnées officielles de la boutique seront ajoutées après confirmation.</p></section>
+  </main>
+  <button class="cart" id="cartButton" onclick="showCart()">Panier : <span id="count">0</span></button>
+  <footer>© <span id="year"></span> SORE GROUPE INTERNATIONAL — Tous droits réservés</footer>
+  <script>
+    const cart=[];
+    function addToCart(name){cart.push(name);document.getElementById('count').textContent=cart.length}
+    function showCart(){if(!cart.length){alert('Votre panier est vide.');return}alert('Articles sélectionnés :\n• '+cart.join('\n• ')+'\n\nLa commande et le paiement seront activés après configuration des coordonnées et du catalogue.')}
+    document.getElementById('year').textContent=new Date().getFullYear();
+  </script>
+</body>
+</html>
