@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration — SORE GROUPE INTERNATIONAL</title>
+<style>
+:root{--dark:#14251d;--green:#176b45;--gold:#e7b84b;--bg:#f4f6f2;--muted:#68756d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
+header{background:var(--dark);color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:var(--gold);text-decoration:none}.wrap{max-width:1100px;margin:28px auto;padding:0 18px}
+.notice{background:#fff5d9;border:1px solid #efd48b;padding:14px;border-radius:10px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0}
+.stat,.panel{background:white;border:1px solid #e2e8e1;border-radius:12px;padding:18px}
+.stat strong{display:block;font-size:27px;margin-top:8px}.muted{color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(260px,350px) 1fr;gap:18px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:11px;border:1px solid #ccd6ce;border-radius:7px;font:inherit}
+button{border:0;border-radius:7px;padding:11px 14px;background:var(--green);color:white;font-weight:bold;cursor:pointer;margin-top:14px}
+button.delete{background:#a73737;margin:0;padding:7px 10px}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e8ece7;font-size:14px}th{color:var(--muted)}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.table-wrap{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><strong>SORE GROUPE INTERNATIONAL · ADMIN</strong><a href="index.html">Voir la boutique ↗</a></header>
+<main class="wrap">
+<h1>Espace administrateur</h1>
+<p class="muted">Maquette de gestion des produits — données enregistrées uniquement dans ce navigateur.</p>
+<div class="notice"><strong>Important :</strong> cette version est un prototype de démonstration. Elle ne comporte pas encore de connexion sécurisée, de base de données partagée, de gestion réelle des commandes ni de paiement Mobile Money. Ne l'utilisez pas pour stocker des données sensibles ou gérer de vraies ventes.</div>
+<section class="stats">
+<div class="stat"><span class="muted">Produits enregistrés</span><strong id="total">0</strong></div>
+<div class="stat"><span class="muted">Valeur du stock</span><strong id="stockValue">0 F</strong></div>
+<div class="stat"><span class="muted">Articles en stock</span><strong id="stockCount">0</strong></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>Ajouter un produit</h2>
+<form id="productForm">
+<label for="name">Nom du produit</label><input id="name" required maxlength="80" placeholder="Ex. Téléphone Android">
+<label for="category">Catégorie</label><select id="category"><option>Téléphones</option><option>Accessoires</option><option>Équipements électroniques</option><option>Autres</option></select>
+<label for="price">Prix (FCFA)</label><input id="price" type="number" min="0" step="1" required>
+<label for="quantity">Quantité en stock</label><input id="quantity" type="number" min="0" step="1" required>
+<button type="submit">Enregistrer le produit</button>
+</form>
+</section>
+<section class="panel">
+<h2>Catalogue des produits</h2>
+<div class="table-wrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div>
+<div id="empty" class="empty">Aucun produit. Ajoutez votre premier article.</div>
+</section>
+</div>
+</main>
+<script>
+const KEY='sore_demo_products_v1';
+let products=[];
+try{products=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(products))products=[]}catch(e){products=[]}
+const money=n=>new Intl.NumberFormat('fr-FR').format(n)+' F';
+function save(){localStorage.setItem(KEY,JSON.stringify(products));render()}
+function render(){
+ document.getElementById('total').textContent=products.length;
+ document.getElementById('stockValue').textContent=money(products.reduce((s,p)=>s+p.price*p.quantity,0));
+ document.getElementById('stockCount').textContent=products.reduce((s,p)=>s+p.quantity,0);
+ document.getElementById('empty').style.display=products.length?'none':'block';
+ document.getElementById('productRows').innerHTML=products.map((p,i)=>'<tr><td>'+escapeHtml(p.name)+'</td><td>'+escapeHtml(p.category)+'</td><td>'+money(p.price)+'</td><td>'+p.quantity+'</td><td><button class="delete" onclick="removeProduct('+i+')">Supprimer</button></td></tr>').join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function removeProduct(i){if(confirm('Supprimer ce produit ?')){products.splice(i,1);save()}}
+document.getElementById('productForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=document.getElementById('name').value.trim(),price=Number(document.getElementById('price').value),quantity=Number(document.getElementById('quantity').value);
+ if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(quantity)||quantity<0)return;
+ products.push({name,category:document.getElementById('category').value,price,quantity});
+ save();e.target.reset();
+});
+render();
+</script>
+</body></html>
