@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d16"><meta name="description" content="SORE GOLD SIGNALS — tableau de bord public d'analyse XAUUSD.">
+<title>SORE GOLD SIGNALS | XAUUSD</title>
+<style>
+:root{--bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#263247;--gold:#e8b84b;--muted:#9aa8bd;--white:#f4f6fb;--green:#35c98a;--red:#f06b72}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26344c 0,#090d16 55%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px max(18px,calc((100% - 1200px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#f6d77d,#9a6816);display:grid;place-items:center;color:#17120a;font-weight:900;font-size:21px}.brand strong{display:block;letter-spacing:1.3px}.brand small{color:var(--muted)}
+.status{font-size:12px;color:var(--green);border:1px solid #23694f;border-radius:30px;padding:7px 11px}
+main{max-width:1200px;margin:auto;padding:22px 18px 50px}.intro{display:flex;justify-content:space-between;gap:18px;align-items:end;flex-wrap:wrap;margin:8px 0 20px}.intro h1{font-size:clamp(25px,4vw,38px);margin:0 0 6px}.intro p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.price{grid-column:span 4}.trend{grid-column:span 4}.session{grid-column:span 4}.wide{grid-column:span 8}.side{grid-column:span 4}.full{grid-column:1/-1}
+.kicker{font-size:11px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}.big{font-size:34px;font-weight:750;margin:8px 0}.sub{color:var(--muted);font-size:13px}.pill{display:inline-block;border-radius:30px;padding:6px 10px;font-size:12px;background:#253247;color:#dce6f5}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
+h2{font-size:17px;margin:0 0 13px}.widget{height:500px}.widget.small{height:340px}.note{font-size:12px;color:var(--muted);line-height:1.55}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button,.linkbtn{border:1px solid #665022;background:#2b2415;color:#f5d88b;border-radius:10px;padding:10px 13px;font-weight:650;text-decoration:none;cursor:pointer}.linkbtn.secondary{background:#172235;border-color:var(--line);color:var(--white)}
+ul{padding-left:18px;color:#cbd5e1;line-height:1.8}.disclaimer{border-left:3px solid var(--gold);padding:12px 14px;background:#211d14;border-radius:8px;color:#e6d6ae;font-size:12px;line-height:1.6}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:760px){.price,.trend,.session,.wide,.side{grid-column:1/-1}.widget{height:420px}.big{font-size:29px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">S</div><div><strong>SORE GOLD SIGNALS</strong><small>La veille quotidienne du marché de l'or</small></div></div><div class="status">● Tableau public · Données TradingView</div></header>
+<main>
+<div class="intro"><div><h1>GOLD / XAUUSD</h1><p>Analyse technique, prix du marché et calendrier économique.</p></div><div class="sub" id="clock">Heure locale : —</div></div>
+<div class="grid">
+<section class="card price"><div class="kicker">Instrument suivi</div><div class="big gold">XAUUSD</div><div class="sub">Or contre dollar américain · Spot</div><div class="actions"><a class="linkbtn" href="#graph">Voir le graphique</a></div></section>
+<section class="card trend"><div class="kicker">Biais du marché</div><div class="big">À confirmer</div><span class="pill">Analyse en direct requise</span><p class="note">Consulte les unités de temps et les indicateurs ci-dessous. Aucun signal automatique n'est publié sans validation.</p></section>
+<section class="card session"><div class="kicker">Rappel de trading</div><div class="big gold">Plan d'abord</div><div class="sub">Entrée · Invalidation · Objectifs · Risque</div><p class="note">Évite de poursuivre le prix. Attends une confirmation sur ton unité de temps.</p></section>
+<section class="card wide" id="graph"><h2>Graphique XAUUSD en direct</h2><div class="tradingview-widget-container widget"><div id="tv_chart" style="height:100%;width:100%"></div></div><p class="note">Graphique intégré fourni par TradingView. La disponibilité et le délai des cotations dépendent de la source et de ton accès au flux.</p></section>
+<section class="card side"><h2>Analyse technique</h2><div class="tradingview-widget-container widget small"><div id="tv_tech" style="height:100%;width:100%"></div></div><p class="note">Les jauges techniques sont des indicateurs, pas une certitude de direction.</p></section>
+<section class="card full"><h2>Calendrier économique</h2><div class="tradingview-widget-container widget small"><div id="tv_calendar" style="height:100%;width:100%"></div></div><p class="note">Surveille particulièrement les annonces de la Fed, l'inflation américaine, l'emploi et le dollar.</p></section>
+<section class="card wide"><h2>Routine d'analyse quotidienne</h2><ul><li><b>H4 / H1 :</b> identifier la structure et le sens dominant.</li><li><b>M30 / M15 :</b> marquer supports, résistances et zones de réaction.</li><li><b>M5 :</b> attendre une confirmation avant toute entrée.</li><li><b>Gestion du risque :</b> définir le stop avant l'ordre et limiter l'exposition.</li></ul></section>
+<section class="card side"><h2>Partager SORE GOLD SIGNALS</h2><p class="note">Envoie ce tableau de bord à tes collègues traders.</p><div class="actions"><button id="share">Partager le lien</button><a class="linkbtn secondary" id="wa" target="_blank" rel="noopener">WhatsApp</a></div></section>
+<section class="card full"><div class="disclaimer"><b>AVERTISSEMENT :</b> SORE GOLD SIGNALS fournit des informations pédagogiques et des outils d'observation. Ce contenu ne constitue pas un conseil financier ni une recommandation d'achat ou de vente. Le trading du XAUUSD comporte un risque élevé de perte, pouvant dépasser le capital engagé selon le produit utilisé. Vérifie les cotations auprès de ton courtier avant toute décision.</div></section>
+</div>
+</main><footer>© <span id="year"></span> SORE GOLD SIGNALS · Projet indépendant · Vérifie toujours les données auprès de ton broker.</footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+function tick(){document.getElementById('clock').textContent='Heure locale : '+new Date().toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'medium'});}tick();setInterval(tick,1000);
+const url=location.href;document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent('Consulte SORE GOLD SIGNALS — tableau de bord XAUUSD : '+url);
+document.getElementById('share').addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:'SORE GOLD SIGNALS',text:'Tableau de bord XAUUSD',url});else{await navigator.clipboard.writeText(url);alert('Lien copié.');}}catch(e){}});
+function widget(id,src){const s=document.createElement('script');s.src=src;s.async=true;s.innerHTML=JSON.stringify({});document.getElementById(id).appendChild(s);}
+const chart=document.createElement('script');chart.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';chart.async=true;chart.type='text/javascript';chart.innerHTML=JSON.stringify({autosize:true,symbol:'OANDA:XAUUSD',interval:'60',timezone:'Africa/Ouagadougou',theme:'dark',style:'1',locale:'fr',allow_symbol_change:true,calendar:false,support_host:'https://www.tradingview.com'});document.getElementById('tv_chart').appendChild(chart);
+const tech=document.createElement('script');tech.src='https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js';tech.async=true;tech.type='text/javascript';tech.innerHTML=JSON.stringify({interval:'1h',width:'100%',isTransparent:false,height:'100%',symbol:'OANDA:XAUUSD',showIntervalTabs:true,displayMode:'single',locale:'fr',colorTheme:'dark'});document.getElementById('tv_tech').appendChild(tech);
+const cal=document.createElement('script');cal.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';cal.async=true;cal.type='text/javascript';cal.innerHTML=JSON.stringify({colorTheme:'dark',isTransparent:false,width:'100%',height:'100%',locale:'fr',importanceFilter:'0,1',currencyFilter:'USD'});document.getElementById('tv_calendar').appendChild(cal);
+</script>
+</body></html>
