@@ -34,7 +34,7 @@
 </div></section>
 <section id="admin" class="section panel admin"><h2>Espace administrateur</h2><p class="muted">Zone réservée à la gestion des signaux, des analyses et des contenus publiés. L'authentification privée doit être mise en place côté serveur avant toute ouverture publique de cette zone.</p><div class="grid"><div><small class="muted">Gestion des signaux</small><strong>À configurer</strong></div><div><small class="muted">Gestion des actualités</small><strong>À configurer</strong></div><div><small class="muted">Utilisateurs</small><strong>À configurer</strong></div><div><small class="muted">Paramètres IA</small><strong>À configurer</strong></div></div><div class="notice" style="margin-top:15px">Sécurité : ne pas ajouter de mot de passe administrateur directement dans ce fichier public. Nous installerons une authentification sécurisée dans une étape dédiée.</div></section>
 </main><footer class="footer">© SORE GOLD SIGNALS — Application dédiée exclusivement à l'or (XAUUSD). Outil d'information et d'analyse, pas un conseil financier. Le trading comporte un risque de perte.</footer>
-<script>
+<script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 document.getElementById('chartFile').addEventListener('change',e=>{const f=e.target.files[0];const p=document.getElementById('preview');p.innerHTML='';if(f){const img=document.createElement('img');img.className='thumb';img.alt='Aperçu du graphique importé';img.src=URL.createObjectURL(f);p.appendChild(img)}});
 async function updateGoldPrice(){
  const priceEl=document.getElementById('goldPrice');
