@@ -22,7 +22,7 @@ async function updateGoldPrice(){
   if(!response.ok) throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(typeof data.price!=='number' || !Number.isFinite(data.price)) throw new Error('Prix indisponible');
-  priceEl.textContent=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(data.price)+' </body></html>;
+  priceEl.textContent=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(data.price)+' USD';
   updatedEl.textContent='Mis à jour : '+(data.updatedAtReadable||data.updatedAt||'heure inconnue');
  }catch(error){
   priceEl.textContent='Indisponible';
