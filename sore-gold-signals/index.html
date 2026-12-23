@@ -8,7 +8,7 @@
 <div class="notice">Le prix affiché est une cotation indicative fournie par une source externe et peut différer du prix de ton courtier MT5. Le moteur de signaux techniques automatiques analyse les bougies clôturées M5, M15, H1 et H4 avec EMA 9/21, RSI 14 et ATR 14. Il peut afficher BUY, SELL ou ATTENTE selon les conditions et ne passe aucun ordre. Le scanner IA visuel n’est pas encore connecté. Vérifie toujours le prix chez ton courtier : aucun signal n’est garanti.</div>
 <section id="marche" class="section"><h2>Tableau de bord GOLD</h2><div class="grid"><div class="panel metric"><small>Instrument</small><strong>XAUUSD</strong><span class="muted">Or / Dollar américain</span></div><div class="panel metric"><small>Prix indicatif GOLD (USD/oz)</small><strong id="goldPrice">Chargement…</strong><span class="muted" id="goldUpdated">Connexion à la source…</span></div><div class="panel metric"><small>Signal actuel</small><strong id="goldSignal">Analyse…</strong><span class="muted" id="goldSignalNote">Lecture des bougies XAUUSD</span></div><div class="panel metric"><small>Mode</small><strong>Analyse</strong><span class="muted">Aucune exécution automatique</span></div></div>
 <div class="panel chartbox section"><iframe title="Graphique XAUUSD TradingView" src="https://www.tradingview.com/widgetembed/?frameElementId=tradingview_gold&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=111720&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1& studies=RSI%40tv-basicstudies%1FMACD%40tv-basicstudies" allowtransparency="true" scrolling="no"></iframe></div></section>
-<section id="analyses" class="section twocol"><div class="panel"><h2>Analyse technique automatique</h2><p class="muted">Règles techniques indicatives calculées à partir de bougies externes XAUUSD clôturées.</p><div class="row"><span>Tendance H1 / H4</span><b id="trendHigher">En attente</b></div><div class="row"><span>RSI M5</span><b id="rsiValue">En attente</b></div><div class="row"><span>Prix d’entrée indicatif</span><b id="entryValue">—</b></div><div class="row"><span>Stop Loss indicatif</span><b id="stopValue">—</b></div><div class="row"><span>Take Profit indicatif</span><b id="targetValue">—</b></div><div class="row"><span>Dernière analyse</span><b id="signalUpdated">—</b></div><div class="tabs"><button class="active">M5</button><button> M15</button><button>H1</button><button>H4</button><button>D1</button></div></div><div class="panel"><h2>Analyse fondamentale</h2><p class="muted">Calendrier et actualités qui influencent l'or.</p><div class="row"><span>Décisions de la FED</span><b>Flux à connecter</b></div><div class="row"><span>Inflation américaine</span><b>Flux à connecter</b></div><div class="row"><span>Emploi / NFP</span><b>Flux à connecter</b></div><div class="row"><span>Dollar américain</span><b>Flux à connecter</b></div><div class="notice">Les événements à fort impact devront afficher leur date, leur heure et leur source vérifiable.</div></div></section>
+<section id="analyses" class="section twocol"><div class="panel"><h2>Analyse technique automatique</h2><p class="muted">Règles techniques indicatives calculées à partir de bougies externes XAUUSD clôturées.</p><div class="row"><span>Tendance M5</span><b id="trendM5">En attente</b></div><div class="row"><span>Tendance M15</span><b id="trendM15">En attente</b></div><div class="row"><span>Tendance H1 / H4</span><b id="trendHigher">En attente</b></div><div class="row"><span>Confluence technique (pas une probabilité)</span><b id="signalStrength">—</b></div><div class="row"><span>RSI M5</span><b id="rsiValue">En attente</b></div><div class="row"><span>Prix d’entrée indicatif</span><b id="entryValue">—</b></div><div class="row"><span>Stop Loss indicatif</span><b id="stopValue">—</b></div><div class="row"><span>Take Profit indicatif</span><b id="targetValue">—</b></div><div class="row"><span>Dernière analyse</span><b id="signalUpdated">—</b></div><div class="tabs"><button class="active">M5</button><button> M15</button><button>H1</button><button>H4</button><button>D1</button></div></div><div class="panel"><h2>Analyse fondamentale</h2><p class="muted">Calendrier et actualités qui influencent l'or.</p><div class="row"><span>Décisions de la FED</span><b>Flux à connecter</b></div><div class="row"><span>Inflation américaine</span><b>Flux à connecter</b></div><div class="row"><span>Emploi / NFP</span><b>Flux à connecter</b></div><div class="row"><span>Dollar américain</span><b>Flux à connecter</b></div><div class="notice">Les événements à fort impact devront afficher leur date, leur heure et leur source vérifiable.</div></div></section>
 <section id="scanner" class="section panel"><h2>Scanner intelligent de graphiques</h2><p class="muted">Importe une capture d'écran de MT5 ou TradingView. Cette première étape permet de prévisualiser l'image ; l'analyse IA sera branchée après configuration sécurisée du service.</p><input class="field" id="chartFile" type="file" accept="image/*"><div id="preview"></div><label for="question">Question à poser à l'assistant IA</label><textarea class="field" id="question" placeholder="Ex. : Analyse la tendance, les supports, résistances et les scénarios possibles sur ce graphique XAUUSD."></textarea><button onclick="alert('Le scanner visuel est prêt pour la prochaine étape : connexion à un modèle IA avec vision. Aucune analyse IA n’est encore exécutée dans cette version.')">Préparer l'analyse IA</button></section>
 <section id="abonnements" class="section">
 <h2>Accès gratuit & Premium</h2>
@@ -108,43 +108,55 @@ async function updateAutomaticSignal(){
  const signalEl=document.getElementById('goldSignal');
  const noteEl=document.getElementById('goldSignalNote');
  if(!signalEl||!noteEl) return;
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
  try{
   signalEl.textContent='Analyse…'; noteEl.textContent='Récupération des bougies clôturées';
   const [m5,m15,h1,h4]=await Promise.all([
    getBars(TF.M5),getBars(TF.M15),getBars(TF.H1),getBars(TF.H4)
   ]);
   const d5=direction(m5), d15=direction(m15), d1=direction(h1), d4=direction(h4);
-  const closes5=m5.map(b=>b.close), strength=rsi(closes5,14), volatility=atr(m15,14);
+  const closes5=m5.map(b=>b.close), rsiValue=rsi(closes5,14), volatility=atr(m15,14);
   const entry=m5[m5.length-1].close;
-  let signal='ATTENTE', reason='Les unités de temps ne sont pas suffisamment alignées.';
-  if(d1.side==='BUY'&&d4.side==='BUY'&&d15.side==='BUY'&&d5.side==='BUY'&&strength!==null&&strength>=50&&strength<70){
-   signal='BUY'; reason='Tendance haussière alignée H1/H4/M15/M5; RSI dans la zone de confirmation.';
-  } else if(d1.side==='SELL'&&d4.side==='SELL'&&d15.side==='SELL'&&d5.side==='SELL'&&strength!==null&&strength>30&&strength<=50){
-   signal='SELL'; reason='Tendance baissière alignée H1/H4/M15/M5; RSI dans la zone de confirmation.';
+  // Pondération : H4 et H1 pèsent davantage que M15 et M5.
+  const weights={H4:3,H1:3,M15:2,M5:1};
+  const sides={H4:d4.side,H1:d1.side,M15:d15.side,M5:d5.side};
+  const score=Object.entries(sides).reduce((sum,[tf,side])=>sum+(side==='BUY'?weights[tf]:side==='SELL'?-weights[tf]:0),0);
+  const strengthPct=Math.round(Math.abs(score)/9*100);
+  let signal='ATTENTE', level='', reason='Les tendances sont partagées : aucune direction dominante.';
+  if(score>=1){signal='BUY';level=strengthPct>=67?'FORT':strengthPct>=34?'MOYEN':'FAIBLE';}
+  else if(score<=-1){signal='SELL';level=strengthPct>=67?'FORT':strengthPct>=34?'MOYEN':'FAIBLE';}
+  if(signal!=='ATTENTE'){
+   reason='Confluence '+level.toLowerCase()+' en '+signal+'. Pondération H4/H1 supérieure à M15/M5.';
+   if(rsiValue!==null && ((signal==='BUY'&&rsiValue>=70)||(signal==='SELL'&&rsiValue<=30))){
+    reason+=' Attention : RSI en zone extrême, risque de mouvement déjà avancé.';
+   }
   }
-  document.getElementById('trendHigher').textContent='H1 '+d1.side+' / H4 '+d4.side;
-  document.getElementById('rsiValue').textContent=strength===null?'Indisponible':strength.toFixed(1);
-  document.getElementById('signalUpdated').textContent=new Date().toLocaleTimeString('fr-FR');
-  if(signal==='ATTENTE'||volatility===null){
+  put('trendM5',d5.side); put('trendM15',d15.side);
+  put('trendHigher','H1 '+d1.side+' / H4 '+d4.side);
+  put('signalStrength',strengthPct+'% de confluence');
+  put('rsiValue',rsiValue===null?'Indisponible':rsiValue.toFixed(1));
+  put('signalUpdated',new Date().toLocaleTimeString('fr-FR'));
+  signalEl.style.color=signal==='BUY'?'var(--green)':signal==='SELL'?'var(--red)':'var(--txt)';
+  if(signal==='ATTENTE'){
    signalEl.textContent='ATTENTE'; noteEl.textContent=reason;
-   document.getElementById('entryValue').textContent='—';
-   document.getElementById('stopValue').textContent='—';
-   document.getElementById('targetValue').textContent='—';
-  } else {
-   const risk=1.5*volatility;
-   const stop=signal==='BUY'?entry-risk:entry+risk;
-   const target=signal==='BUY'?entry+2*risk:entry-2*risk;
-   signalEl.textContent=signal;
-   signalEl.style.color=signal==='BUY'?'var(--green)':'var(--red)';
-   noteEl.textContent=reason+' Signal calculé sur bougies clôturées.';
-   document.getElementById('entryValue').textContent=money(entry);
-   document.getElementById('stopValue').textContent=money(stop);
-   document.getElementById('targetValue').textContent=money(target);
+   put('entryValue','—');put('stopValue','—');put('targetValue','—');
+  }else{
+   signalEl.textContent=signal+' · '+level;
+   noteEl.textContent=reason+' Ce classement mesure uniquement l’accord des indicateurs, pas la probabilité de gain. Signal indicatif sur bougies clôturées.';
+   if(volatility===null){
+    put('entryValue',money(entry));put('stopValue','Indisponible');put('targetValue','Indisponible');
+   }else{
+    const risk=1.5*volatility;
+    const stop=signal==='BUY'?entry-risk:entry+risk;
+    const target=signal==='BUY'?entry+2*risk:entry-2*risk;
+    put('entryValue',money(entry));put('stopValue',money(stop));put('targetValue',money(target));
+   }
   }
  }catch(error){
-  signalEl.textContent='INDISPONIBLE';
-  signalEl.style.color='var(--muted)';
+  signalEl.textContent='INDISPONIBLE';signalEl.style.color='var(--muted)';
   noteEl.textContent='Données de bougies indisponibles. Aucun signal publié.';
+  put('trendM5','Indisponible');put('trendM15','Indisponible');put('trendHigher','Indisponible');
+  put('signalStrength','—');put('entryValue','—');put('stopValue','—');put('targetValue','—');
   console.error('SORE GOLD SIGNALS:',error);
  }
 }
