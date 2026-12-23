@@ -6,9 +6,9 @@
 <header><div class="brand">SORE <b>GOLD</b> SIGNALS</div><nav><a href="#marche">Marché</a><a href="#analyses">Analyses</a><a href="#scanner">Scanner IA</a><a href="#abonnements">Premium</a></nav><button onclick="document.getElementById('admin').scrollIntoView({behavior:'smooth'})">Administrateur</button></header>
 <main class="wrap"><section class="hero"><div><div class="eyebrow">PLATEFORME SPÉCIALISÉE XAUUSD</div><h1>L'intelligence au service<br>du trading de l'or.</h1><p class="muted">Analyses techniques, fondamentales et assistance IA réunies dans un seul espace.</p></div><span class="tag">● VERSION DE DÉMARRAGE</span></section>
 <div class="notice">Le prix affiché est une cotation indicative fournie par une source externe et peut différer du prix de ton courtier MT5. Les signaux BUY/SELL et les analyses IA ne sont pas encore activés : aucun signal de démonstration ne doit être utilisé pour trader.</div>
-<section id="marche" class="section"><h2>Tableau de bord GOLD</h2><div class="grid"><div class="panel metric"><small>Instrument</small><strong>XAUUSD</strong><span class="muted">Or / Dollar américain</span></div><div class="panel metric"><small>Prix indicatif GOLD (USD/oz)</small><strong id="goldPrice">Chargement…</strong><span class="muted" id="goldUpdated">Connexion à la source…</span></div><div class="panel metric"><small>Signal actuel</small><strong>En attente</strong><span class="muted">Pas de recommandation active</span></div><div class="panel metric"><small>Mode</small><strong>Analyse</strong><span class="muted">Aucune exécution automatique</span></div></div>
+<section id="marche" class="section"><h2>Tableau de bord GOLD</h2><div class="grid"><div class="panel metric"><small>Instrument</small><strong>XAUUSD</strong><span class="muted">Or / Dollar américain</span></div><div class="panel metric"><small>Prix indicatif GOLD (USD/oz)</small><strong id="goldPrice">Chargement…</strong><span class="muted" id="goldUpdated">Connexion à la source…</span></div><div class="panel metric"><small>Signal actuel</small><strong id="goldSignal">Analyse…</strong><span class="muted" id="goldSignalNote">Lecture des bougies XAUUSD</span></div><div class="panel metric"><small>Mode</small><strong>Analyse</strong><span class="muted">Aucune exécution automatique</span></div></div>
 <div class="panel chartbox section"><iframe title="Graphique XAUUSD TradingView" src="https://www.tradingview.com/widgetembed/?frameElementId=tradingview_gold&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=111720&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1& studies=RSI%40tv-basicstudies%1FMACD%40tv-basicstudies" allowtransparency="true" scrolling="no"></iframe></div></section>
-<section id="analyses" class="section twocol"><div class="panel"><h2>Analyse technique</h2><p class="muted">Les analyses automatiques apparaîtront ici après connexion des données de marché.</p><div class="row"><span>Tendance multi-unités</span><b>À calculer</b></div><div class="row"><span>RSI / MACD</span><b>À calculer</b></div><div class="row"><span>Supports & résistances</span><b>À détecter</b></div><div class="row"><span>Structure du marché</span><b>À analyser</b></div><div class="tabs"><button class="active">M5</button><button> M15</button><button>H1</button><button>H4</button><button>D1</button></div></div><div class="panel"><h2>Analyse fondamentale</h2><p class="muted">Calendrier et actualités qui influencent l'or.</p><div class="row"><span>Décisions de la FED</span><b>Flux à connecter</b></div><div class="row"><span>Inflation américaine</span><b>Flux à connecter</b></div><div class="row"><span>Emploi / NFP</span><b>Flux à connecter</b></div><div class="row"><span>Dollar américain</span><b>Flux à connecter</b></div><div class="notice">Les événements à fort impact devront afficher leur date, leur heure et leur source vérifiable.</div></div></section>
+<section id="analyses" class="section twocol"><div class="panel"><h2>Analyse technique automatique</h2><p class="muted">Règles techniques indicatives calculées à partir de bougies externes XAUUSD clôturées.</p><div class="row"><span>Tendance H1 / H4</span><b id="trendHigher">En attente</b></div><div class="row"><span>RSI M5</span><b id="rsiValue">En attente</b></div><div class="row"><span>Prix d’entrée indicatif</span><b id="entryValue">—</b></div><div class="row"><span>Stop Loss indicatif</span><b id="stopValue">—</b></div><div class="row"><span>Take Profit indicatif</span><b id="targetValue">—</b></div><div class="row"><span>Dernière analyse</span><b id="signalUpdated">—</b></div><div class="tabs"><button class="active">M5</button><button> M15</button><button>H1</button><button>H4</button><button>D1</button></div></div><div class="panel"><h2>Analyse fondamentale</h2><p class="muted">Calendrier et actualités qui influencent l'or.</p><div class="row"><span>Décisions de la FED</span><b>Flux à connecter</b></div><div class="row"><span>Inflation américaine</span><b>Flux à connecter</b></div><div class="row"><span>Emploi / NFP</span><b>Flux à connecter</b></div><div class="row"><span>Dollar américain</span><b>Flux à connecter</b></div><div class="notice">Les événements à fort impact devront afficher leur date, leur heure et leur source vérifiable.</div></div></section>
 <section id="scanner" class="section panel"><h2>Scanner intelligent de graphiques</h2><p class="muted">Importe une capture d'écran de MT5 ou TradingView. Cette première étape permet de prévisualiser l'image ; l'analyse IA sera branchée après configuration sécurisée du service.</p><input class="field" id="chartFile" type="file" accept="image/*"><div id="preview"></div><label for="question">Question à poser à l'assistant IA</label><textarea class="field" id="question" placeholder="Ex. : Analyse la tendance, les supports, résistances et les scénarios possibles sur ce graphique XAUUSD."></textarea><button onclick="alert('Le scanner visuel est prêt pour la prochaine étape : connexion à un modèle IA avec vision. Aucune analyse IA n’est encore exécutée dans cette version.')">Préparer l'analyse IA</button></section>
 <section id="abonnements" class="section">
 <h2>Accès gratuit & Premium</h2>
@@ -54,4 +54,100 @@ async function updateGoldPrice(){
 }
 updateGoldPrice();
 setInterval(updateGoldPrice,60*1000);
+
+// Signaux techniques indicatifs : EMA 9/21, RSI 14 et ATR 14.
+// Les bougies ouvertes sont exclues. Aucun ordre n'est exécuté.
+const OHLC_BASE = 'https://biquote.io/api/XAUUSD/ohlc';
+const TF = {M5:'5m', M15:'15m', H1:'1h', H4:'4h'};
+function ema(values, period){
+ if(values.length < period) return null;
+ const k=2/(period+1);
+ let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++) value=values[i]*k+value*(1-k);
+ return value;
+}
+function rsi(values, period=14){
+ if(values.length<=period) return null;
+ let gains=0, losses=0;
+ for(let i=values.length-period;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  if(d>0) gains+=d; else losses-=d;
+ }
+ if(losses===0) return 100;
+ const rs=(gains/period)/(losses/period);
+ return 100-(100/(1+rs));
+}
+function atr(bars, period=14){
+ if(bars.length<=period) return null;
+ const ranges=[];
+ for(let i=1;i<bars.length;i++){
+  const b=bars[i], prev=bars[i-1];
+  ranges.push(Math.max(b.high-b.low,Math.abs(b.high-prev.close),Math.abs(b.low-prev.close)));
+ }
+ return ranges.slice(-period).reduce((a,b)=>a+b,0)/period;
+}
+async function getBars(interval){
+ const url=OHLC_BASE+'?interval='+encodeURIComponent(interval)+'&limit=100';
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok) throw new Error('Flux OHLC indisponible ('+interval+')');
+ const data=await response.json();
+ if(!Array.isArray(data.bars)) throw new Error('Format OHLC inattendu');
+ return data.bars.filter(b=>!b.isOpen).map(b=>({
+  openTime:b.openTime,open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close)
+ })).filter(b=>[b.open,b.high,b.low,b.close].every(Number.isFinite))
+ .sort((a,b)=>new Date(a.openTime)-new Date(b.openTime));
+}
+function direction(bars){
+ const closes=bars.map(b=>b.close);
+ const fast=ema(closes,9), slow=ema(closes,21);
+ if(fast===null||slow===null) throw new Error('Pas assez de bougies');
+ return {side:fast>slow?'BUY':fast<slow?'SELL':'NEUTRE',fast,slow};
+}
+function money(v){return Number(v).toFixed(2)+' USD';}
+async function updateAutomaticSignal(){
+ const signalEl=document.getElementById('goldSignal');
+ const noteEl=document.getElementById('goldSignalNote');
+ if(!signalEl||!noteEl) return;
+ try{
+  signalEl.textContent='Analyse…'; noteEl.textContent='Récupération des bougies clôturées';
+  const [m5,m15,h1,h4]=await Promise.all([
+   getBars(TF.M5),getBars(TF.M15),getBars(TF.H1),getBars(TF.H4)
+  ]);
+  const d5=direction(m5), d15=direction(m15), d1=direction(h1), d4=direction(h4);
+  const closes5=m5.map(b=>b.close), strength=rsi(closes5,14), volatility=atr(m15,14);
+  const entry=m5[m5.length-1].close;
+  let signal='ATTENTE', reason='Les unités de temps ne sont pas suffisamment alignées.';
+  if(d1.side==='BUY'&&d4.side==='BUY'&&d15.side==='BUY'&&d5.side==='BUY'&&strength!==null&&strength>=50&&strength<70){
+   signal='BUY'; reason='Tendance haussière alignée H1/H4/M15/M5; RSI dans la zone de confirmation.';
+  } else if(d1.side==='SELL'&&d4.side==='SELL'&&d15.side==='SELL'&&d5.side==='SELL'&&strength!==null&&strength>30&&strength<=50){
+   signal='SELL'; reason='Tendance baissière alignée H1/H4/M15/M5; RSI dans la zone de confirmation.';
+  }
+  document.getElementById('trendHigher').textContent='H1 '+d1.side+' / H4 '+d4.side;
+  document.getElementById('rsiValue').textContent=strength===null?'Indisponible':strength.toFixed(1);
+  document.getElementById('signalUpdated').textContent=new Date().toLocaleTimeString('fr-FR');
+  if(signal==='ATTENTE'||volatility===null){
+   signalEl.textContent='ATTENTE'; noteEl.textContent=reason;
+   document.getElementById('entryValue').textContent='—';
+   document.getElementById('stopValue').textContent='—';
+   document.getElementById('targetValue').textContent='—';
+  } else {
+   const risk=1.5*volatility;
+   const stop=signal==='BUY'?entry-risk:entry+risk;
+   const target=signal==='BUY'?entry+2*risk:entry-2*risk;
+   signalEl.textContent=signal;
+   signalEl.style.color=signal==='BUY'?'var(--green)':'var(--red)';
+   noteEl.textContent=reason+' Signal calculé sur bougies clôturées.';
+   document.getElementById('entryValue').textContent=money(entry);
+   document.getElementById('stopValue').textContent=money(stop);
+   document.getElementById('targetValue').textContent=money(target);
+  }
+ }catch(error){
+  signalEl.textContent='INDISPONIBLE';
+  signalEl.style.color='var(--muted)';
+  noteEl.textContent='Données de bougies indisponibles. Aucun signal publié.';
+  console.error('SORE GOLD SIGNALS:',error);
+ }
+}
+updateAutomaticSignal();
+setInterval(updateAutomaticSignal,60*1000);
 </script></body></html>
