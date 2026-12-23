@@ -9,6 +9,14 @@
 <section id="marche" class="section"><h2>Tableau de bord GOLD</h2><div class="grid"><div class="panel metric"><small>Instrument</small><strong>XAUUSD</strong><span class="muted">Or / Dollar américain</span></div><div class="panel metric"><small>Prix indicatif GOLD (USD/oz)</small><strong id="goldPrice">Chargement…</strong><span class="muted" id="goldUpdated">Connexion à la source…</span></div><div class="panel metric"><small>Signal actuel</small><strong id="goldSignal">Analyse…</strong><span class="muted" id="goldSignalNote">Lecture des bougies XAUUSD</span></div><div class="panel metric"><small>Mode</small><strong>Analyse</strong><span class="muted">Aucune exécution automatique</span></div></div>
 <div class="panel chartbox section"><iframe title="Graphique XAUUSD TradingView" src="https://www.tradingview.com/widgetembed/?frameElementId=tradingview_gold&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=111720&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1& studies=RSI%40tv-basicstudies%1FMACD%40tv-basicstudies" allowtransparency="true" scrolling="no"></iframe></div></section>
 <section id="analyses" class="section twocol"><div class="panel"><h2>Analyse technique automatique</h2><p class="muted">Règles techniques indicatives calculées à partir de bougies externes XAUUSD clôturées.</p><div class="row"><span>Tendance M5</span><b id="trendM5">En attente</b></div><div class="row"><span>Tendance M15</span><b id="trendM15">En attente</b></div><div class="row"><span>Tendance H1 / H4</span><b id="trendHigher">En attente</b></div><div class="row"><span>Confluence technique (pas une probabilité)</span><b id="signalStrength">—</b></div><div class="row"><span>RSI M5</span><b id="rsiValue">En attente</b></div><div class="row"><span>Prix d’entrée indicatif</span><b id="entryValue">—</b></div><div class="row"><span>Stop Loss indicatif</span><b id="stopValue">—</b></div><div class="row"><span>Take Profit indicatif</span><b id="targetValue">—</b></div><div class="row"><span>Dernière analyse</span><b id="signalUpdated">—</b></div><div class="tabs"><button class="active">M5</button><button> M15</button><button>H1</button><button>H4</button><button>D1</button></div></div><div class="panel"><h2>Analyse fondamentale</h2><p class="muted">Calendrier et actualités qui influencent l'or.</p><div class="row"><span>Décisions de la FED</span><b>Flux à connecter</b></div><div class="row"><span>Inflation américaine</span><b>Flux à connecter</b></div><div class="row"><span>Emploi / NFP</span><b>Flux à connecter</b></div><div class="row"><span>Dollar américain</span><b>Flux à connecter</b></div><div class="notice">Les événements à fort impact devront afficher leur date, leur heure et leur source vérifiable.</div></div></section>
+<section id="historique" class="section panel">
+ <h2>Historique des signaux</h2>
+ <p class="muted">Les signaux confirmés BUY/SELL sont enregistrés sur cet appareil. Le résultat est évalué à partir des bougies M5 clôturées après le signal ; si Stop Loss et Take Profit sont touchés dans la même bougie, le résultat est marqué ambigu.</p>
+ <div class="row"><span>Enregistrements conservés</span><b id="historyCount">0</b></div>
+ <div id="signalHistory" class="muted">Aucun signal enregistré pour le moment.</div>
+ <button type="button" id="clearHistory" class="secondary" style="margin-top:12px">Effacer cet historique sur cet appareil</button>
+ <p class="muted">Historique local à ce navigateur uniquement : il n'est pas partagé avec les autres visiteurs et peut disparaître si les données du navigateur sont effacées. Ce suivi indicatif ne reproduit pas l'exécution réelle d'un ordre chez un courtier.</p>
+</section>
 <section id="scanner" class="section panel"><h2>Scanner intelligent de graphiques</h2><p class="muted">Importe une capture d'écran de MT5 ou TradingView. Cette première étape permet de prévisualiser l'image ; l'analyse IA sera branchée après configuration sécurisée du service.</p><input class="field" id="chartFile" type="file" accept="image/*"><div id="preview"></div><label for="question">Question à poser à l'assistant IA</label><textarea class="field" id="question" placeholder="Ex. : Analyse la tendance, les supports, résistances et les scénarios possibles sur ce graphique XAUUSD."></textarea><button onclick="alert('Le scanner visuel est prêt pour la prochaine étape : connexion à un modèle IA avec vision. Aucune analyse IA n’est encore exécutée dans cette version.')">Préparer l'analyse IA</button></section>
 <section id="abonnements" class="section">
 <h2>Accès gratuit & Premium</h2>
@@ -117,6 +125,7 @@ async function updateAutomaticSignal(){
   const d5=direction(m5), d15=direction(m15), d1=direction(h1), d4=direction(h4);
   const closes5=m5.map(b=>b.close), rsiValue=rsi(closes5,14), volatility=atr(m15,14);
   const entry=m5[m5.length-1].close;
+  const signalBar=m5[m5.length-1];
   // Pondération : H4 et H1 pèsent davantage que M15 et M5.
   const weights={H4:3,H1:3,M15:2,M5:1};
   const sides={H4:d4.side,H1:d1.side,M15:d15.side,M5:d5.side};
@@ -136,6 +145,7 @@ async function updateAutomaticSignal(){
   put('signalStrength',strengthPct+'% de confluence');
   put('rsiValue',rsiValue===null?'Indisponible':rsiValue.toFixed(1));
   put('signalUpdated',new Date().toLocaleTimeString('fr-FR'));
+  updateSignalHistory({signal,level,entry,stop:signal==='BUY'?entry-1.5*(volatility||0):entry+1.5*(volatility||0),target:signal==='BUY'?entry+3*(volatility||0):entry-3*(volatility||0),barTime:signalBar.openTime,bars:m5});
   signalEl.style.color=signal==='BUY'?'var(--green)':signal==='SELL'?'var(--red)':'var(--txt)';
   if(signal==='ATTENTE'){
    signalEl.textContent='ATTENTE'; noteEl.textContent=reason;
@@ -162,4 +172,64 @@ async function updateAutomaticSignal(){
 }
 updateAutomaticSignal();
 setInterval(updateAutomaticSignal,60*1000);
+
+const SIGNAL_HISTORY_KEY='soreGoldSignalHistoryV1';
+function readSignalHistory(){
+ try{const value=JSON.parse(localStorage.getItem(SIGNAL_HISTORY_KEY)||'[]');return Array.isArray(value)?value:[];}
+ catch(e){return [];}
+}
+function writeSignalHistory(items){
+ try{localStorage.setItem(SIGNAL_HISTORY_KEY,JSON.stringify(items.slice(0,100)));}
+ catch(e){console.warn('Historique local non disponible:',e);}
+}
+function renderSignalHistory(){
+ const host=document.getElementById('signalHistory'); if(!host)return;
+ const items=readSignalHistory();
+ const count=document.getElementById('historyCount');if(count)count.textContent=String(items.length);
+ host.innerHTML='';
+ if(!items.length){host.textContent='Aucun signal enregistré pour le moment.';return;}
+ const table=document.createElement('div');
+ items.slice(0,30).forEach(item=>{
+  const row=document.createElement('div');row.className='row';
+  const left=document.createElement('span');
+  left.textContent=new Date(item.createdAt).toLocaleString('fr-FR')+' · '+item.signal+' '+item.level+' · Entrée '+Number(item.entry).toFixed(2)+' USD';
+  const right=document.createElement('b');right.textContent=item.result||'EN COURS';
+  row.append(left,right);table.appendChild(row);
+ });
+ host.appendChild(table);
+}
+function updateSignalHistory({signal,level,entry,stop,target,barTime,bars}){
+ if(!Array.isArray(bars)||!bars.length)return;
+ let items=readSignalHistory();
+ // Résout les anciens signaux à partir des bougies M5 clôturées après leur bougie d'entrée.
+ items=items.map(item=>{
+  if(item.result!=='EN COURS')return item;
+  const after=bars.filter(b=>new Date(b.openTime)>new Date(item.barTime));
+  for(const candle of after){
+   const stopHit=item.signal==='BUY'?candle.low<=item.stop:candle.high>=item.stop;
+   const targetHit=item.signal==='BUY'?candle.high>=item.target:candle.low<=item.target;
+   if(stopHit&&targetHit){item.result='AMBIGU (SL/TP même bougie)';item.closedAt=candle.openTime;break;}
+   if(stopHit){item.result='PERTE (SL touché)';item.closedAt=candle.openTime;break;}
+   if(targetHit){item.result='GAIN (TP touché)';item.closedAt=candle.openTime;break;}
+  }
+  return item;
+ });
+ if(signal==='BUY'||signal==='SELL'){
+  const key=String(barTime)+'|'+signal;
+  if(!items.some(item=>item.key===key)){
+   const risk=Math.abs(entry-stop);
+   // N'enregistre pas de niveaux fictifs si l'ATR n'est pas disponible.
+   if(Number.isFinite(stop)&&Number.isFinite(target)&&risk>0){
+    items.unshift({key,signal,level,entry,stop,target,barTime,createdAt:new Date().toISOString(),result:'EN COURS'});
+   }
+  }
+ }
+ writeSignalHistory(items);
+ renderSignalHistory();
+}
+document.getElementById('clearHistory')?.addEventListener('click',()=>{
+ try{localStorage.removeItem(SIGNAL_HISTORY_KEY);}catch(e){}
+ renderSignalHistory();
+});
+renderSignalHistory();
 </script></body></html>
