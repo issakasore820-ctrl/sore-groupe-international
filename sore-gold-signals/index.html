@@ -23,6 +23,15 @@
   <div class="panel metric"><small>Taux de réussite*</small><strong id="statsWinRate">—</strong></div>
  </div>
  <p class="muted">*Calculé uniquement sur les signaux clôturés gagnants ou perdants : gagnants ÷ (gagnants + perdants). Les signaux ambigus et en cours sont exclus.</p>
+ <h3>Mode TEST — comparaison sans argent réel</h3>
+ <p class="muted">Le mode TEST compare l'ancienne règle et le nouveau filtre strict sur les mêmes bougies M5. Il ne passe aucun ordre. Les résultats commencent à partir de l'activation du test et sont conservés sur cet appareil.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">
+  <div class="panel metric"><small>Ancienne règle — signaux</small><strong id="testOldTotal">0</strong></div>
+  <div class="panel metric"><small>Ancienne règle — réussite</small><strong id="testOldRate">—</strong></div>
+  <div class="panel metric"><small>Filtre strict — signaux</small><strong id="testNewTotal">0</strong></div>
+  <div class="panel metric"><small>Filtre strict — réussite</small><strong id="testNewRate">—</strong></div>
+ </div>
+ <p class="muted" id="testSummary">En attente des prochaines bougies clôturées pour démarrer la comparaison.</p>
  <h3>Détail des performances</h3>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">
   <div class="panel metric"><small>BUY gagnants / perdants</small><strong id="statsBuy">0 / 0</strong></div>
@@ -184,6 +193,7 @@ async function updateAutomaticSignal(){
   put('signalStrength',strengthPct+'% de confluence');
   put('rsiValue',rsiValue===null?'Indisponible':rsiValue.toFixed(1));
   put('signalUpdated',new Date().toLocaleTimeString('fr-FR'));
+  updateStrategyTest({d5,d15,d1,d4,rsiValue,score,strengthPct,entry,volatility,barTime:signalBar.openTime,bars:m5});
   updateSignalHistory({signal,level,entry,stop:signal==='BUY'?entry-1.5*(volatility||0):entry+1.5*(volatility||0),target:signal==='BUY'?entry+3*(volatility||0):entry-3*(volatility||0),barTime:signalBar.openTime,bars:m5});
   signalEl.style.color=signal==='BUY'?'var(--green)':signal==='SELL'?'var(--red)':'var(--txt)';
   if(signal==='ATTENTE'){
@@ -285,6 +295,70 @@ function updateSignalHistory({signal,level,entry,stop,target,barTime,bars}){
  writeSignalHistory(items);
  renderSignalHistory();
 }
+const STRATEGY_TEST_KEY='soreGoldStrategyComparisonV1';
+function readStrategyTest(){
+ try{const x=JSON.parse(localStorage.getItem(STRATEGY_TEST_KEY)||'[]');return Array.isArray(x)?x:[];}
+ catch(e){return [];}
+}
+function writeStrategyTest(items){
+ try{localStorage.setItem(STRATEGY_TEST_KEY,JSON.stringify(items.slice(0,500)));}
+ catch(e){console.warn('Mode TEST local non disponible:',e);}
+}
+function updateStrategyTest({d5,d15,d1,d4,rsiValue,score,strengthPct,entry,volatility,barTime,bars}){
+ if(!Array.isArray(bars)||!bars.length||!Number.isFinite(volatility)||volatility<=0)return;
+ let items=readStrategyTest();
+ // Évaluer chaque scénario sur les mêmes bougies clôturées M5.
+ items=items.map(item=>{
+  if(item.result!=='EN COURS')return item;
+  const after=bars.filter(b=>new Date(b.openTime)>new Date(item.barTime));
+  for(const candle of after){
+   const sl=item.signal==='BUY'?candle.low<=item.stop:candle.high>=item.stop;
+   const tp=item.signal==='BUY'?candle.high>=item.target:candle.low<=item.target;
+   if(sl&&tp){item.result='AMBIGU';item.closedAt=candle.openTime;break;}
+   if(sl){item.result='PERTE';item.closedAt=candle.openTime;break;}
+   if(tp){item.result='GAIN';item.closedAt=candle.openTime;break;}
+  }
+  return item;
+ });
+ const candidates={
+  'ANCIENNE REGLE': score>=1?'BUY':score<=-1?'SELL':'ATTENTE',
+  'FILTRE STRICT': d5.side==='BUY'&&d15.side==='BUY'&&d1.side==='BUY'&&d4.side==='BUY'&&rsiValue!==null&&rsiValue>=52&&rsiValue<=65&&score===9
+    ? 'BUY'
+    : d5.side==='SELL'&&d15.side==='SELL'&&(d1.side==='SELL'||d4.side==='SELL')&&rsiValue!==null&&rsiValue>30&&rsiValue<=50&&score<=-5
+      ? 'SELL':'ATTENTE'
+ };
+ for(const [strategy,signal] of Object.entries(candidates)){
+  if(signal==='ATTENTE')continue;
+  const key=strategy+'|'+String(barTime);
+  if(items.some(x=>x.key===key))continue;
+  const t=new Date(barTime).getTime();
+  const recent=items.some(x=>x.strategy===strategy&&x.signal===signal&&Number.isFinite(new Date(x.barTime).getTime())&&t>=new Date(x.barTime).getTime()&&t-new Date(x.barTime).getTime()<15*60*1000);
+  if(recent)continue;
+  const risk=1.5*volatility;
+  items.unshift({key,strategy,signal,entry,stop:signal==='BUY'?entry-risk:entry+risk,target:signal==='BUY'?entry+2*risk:entry-2*risk,barTime,createdAt:new Date().toISOString(),result:'EN COURS'});
+ }
+ writeStrategyTest(items);
+ renderStrategyTest();
+}
+function renderStrategyTest(){
+ const items=readStrategyTest();
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
+ const old=items.filter(x=>x.strategy==='ANCIENNE REGLE');
+ const fresh=items.filter(x=>x.strategy==='FILTRE STRICT');
+ function stats(arr){
+  const wins=arr.filter(x=>x.result==='GAIN').length;
+  const losses=arr.filter(x=>x.result==='PERTE').length;
+  return {total:arr.length,rate:wins+losses?Math.round(wins/(wins+losses)*100)+'%':'—',wins,losses,open:arr.filter(x=>x.result==='EN COURS').length,amb:arr.filter(x=>x.result==='AMBIGU').length};
+ }
+ const a=stats(old),b=stats(fresh);
+ set('testOldTotal',a.total+' ('+a.wins+' G / '+a.losses+' P)');
+ set('testOldRate',a.rate);
+ set('testNewTotal',b.total+' ('+b.wins+' G / '+b.losses+' P)');
+ set('testNewRate',b.rate);
+ const summary=document.getElementById('testSummary');
+ if(summary)summary.textContent='Ancienne règle : '+a.open+' en cours, '+a.amb+' ambigus. Filtre strict : '+b.open+' en cours, '+b.amb+' ambigus. Le taux exclut les signaux en cours et ambigus.';
+}
+renderStrategyTest();
 document.getElementById('clearHistory')?.addEventListener('click',()=>{
  try{localStorage.removeItem(SIGNAL_HISTORY_KEY);}catch(e){}
  renderSignalHistory();
