@@ -131,13 +131,30 @@ async function updateAutomaticSignal(){
   const sides={H4:d4.side,H1:d1.side,M15:d15.side,M5:d5.side};
   const score=Object.entries(sides).reduce((sum,[tf,side])=>sum+(side==='BUY'?weights[tf]:side==='SELL'?-weights[tf]:0),0);
   const strengthPct=Math.round(Math.abs(score)/9*100);
-  let signal='ATTENTE', level='', reason='Les tendances sont partagées : aucune direction dominante.';
-  if(score>=1){signal='BUY';level=strengthPct>=67?'FORT':strengthPct>=34?'MOYEN':'FAIBLE';}
-  else if(score<=-1){signal='SELL';level=strengthPct>=67?'FORT':strengthPct>=34?'MOYEN':'FAIBLE';}
+  let signal='ATTENTE', level='', reason='Tendances non suffisamment alignées : attendre une meilleure configuration.';
+  // Filtre renforcé : M5 et M15 doivent confirmer la même direction,
+  // H1 ou H4 doit être d'accord, et le RSI doit éviter les zones extrêmes.
+  const buyConfirmed = d5.side==='BUY' && d15.side==='BUY' &&
+    (d1.side==='BUY' || d4.side==='BUY') &&
+    rsiValue!==null && rsiValue>=50 && rsiValue<70 && score>=5;
+  const sellConfirmed = d5.side==='SELL' && d15.side==='SELL' &&
+    (d1.side==='SELL' || d4.side==='SELL') &&
+    rsiValue!==null && rsiValue>30 && rsiValue<=50 && score<=-5;
+  if(buyConfirmed){signal='BUY';level=strengthPct>=78?'FORT':strengthPct>=56?'MOYEN':'FAIBLE';}
+  else if(sellConfirmed){signal='SELL';level=strengthPct>=78?'FORT':strengthPct>=56?'MOYEN':'FAIBLE';}
   if(signal!=='ATTENTE'){
-   reason='Confluence '+level.toLowerCase()+' en '+signal+'. Pondération H4/H1 supérieure à M15/M5.';
-   if(rsiValue!==null && ((signal==='BUY'&&rsiValue>=70)||(signal==='SELL'&&rsiValue<=30))){
-    reason+=' Attention : RSI en zone extrême, risque de mouvement déjà avancé.';
+   // Évite de publier un nouveau signal identique à chaque bougie M5.
+   const signalTime=new Date(signalBar.openTime).getTime();
+   const repeated=readSignalHistory().some(item=>{
+    const previousTime=new Date(item.barTime).getTime();
+    return item.signal===signal && Number.isFinite(previousTime) &&
+      signalTime>=previousTime && signalTime-previousTime<15*60*1000;
+   });
+   if(repeated){
+    signal='ATTENTE';level='';
+    reason='Signal '+(buyConfirmed?'BUY':'SELL')+' déjà publié récemment : attente de confirmation.';
+   }else{
+    reason='Confluence confirmée '+level.toLowerCase()+' en '+signal+'. M5, M15 et au moins H1/H4 sont alignés ; RSI dans une zone filtrée.';
    }
   }
   put('trendM5',d5.side); put('trendM15',d15.side);
