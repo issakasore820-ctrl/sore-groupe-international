@@ -232,4 +232,85 @@ document.getElementById('clearHistory')?.addEventListener('click',()=>{
  renderSignalHistory();
 });
 renderSignalHistory();
+// CONNEXION SUPABASE
+const SUPABASE_URL = 'https://piellwisugefmxziwfrk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_sftJ-hwJTyjXZoasqW7dEw_xxo_WnrA';
+
+async function syncSignalHistory(){
+  try {
+    const local = readSignalHistory();
+
+    if(local.length){
+      const records = local.map(item => ({
+        signal_key: item.key,
+        signal: item.signal,
+        level: item.level,
+        entry: item.entry,
+        stop: item.stop,
+        target: item.target,
+        bar_time: item.barTime,
+        created_at: item.createdAt,
+        result: item.result
+      }));
+
+      const response = await fetch(
+        SUPABASE_URL + '/rest/v1/signal_history?on_conflict=signal_key',
+        {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(records)
+        }
+      );
+
+      if(!response.ok) throw new Error(await response.text());
+    }
+
+    const response = await fetch(
+      SUPABASE_URL + '/rest/v1/signal_history?select=*&order=created_at.desc&limit=100',
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + SUPABASE_KEY
+        }
+      }
+    );
+
+    if(!response.ok) throw new Error(await response.text());
+
+    const remote = await response.json();
+    const merged = new Map();
+
+    remote.forEach(item => {
+      merged.set(item.signal_key, {
+        key: item.signal_key,
+        signal: item.signal,
+        level: item.level,
+        entry: item.entry,
+        stop: item.stop,
+        target: item.target,
+        barTime: item.bar_time,
+        createdAt: item.created_at,
+        result: item.result
+      });
+    });
+
+    local.forEach(item => {
+      if(!merged.has(item.key)) merged.set(item.key, item);
+    });
+
+    writeSignalHistory(Array.from(merged.values()).slice(0,100));
+    renderSignalHistory();
+
+  } catch(error) {
+    console.error('Supabase synchronisation:', error);
+  }
+}
+
+syncSignalHistory();
+setInterval(syncSignalHistory, 15000);
 </script></body></html>
