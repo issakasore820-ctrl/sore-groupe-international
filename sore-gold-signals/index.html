@@ -105,7 +105,7 @@ function atr(bars, period=14){
  return ranges.slice(-period).reduce((a,b)=>a+b,0)/period;
 }
 async function getBars(interval){
- const url=OHLC_BASE+'?interval='+encodeURIComponent(interval)+'&limit=100';
+ const url=OHLC_BASE+'?interval='+encodeURIComponent(interval)+'&limit=500';
  const response=await fetch(url,{cache:'no-store'});
  if(!response.ok) throw new Error('Flux OHLC indisponible ('+interval+')');
  const data=await response.json();
@@ -336,6 +336,10 @@ async function syncSignalHistory(){
     const merged = new Map();
 
     remote.forEach(item => {
+      const localItem = local.find(x => String(x.key) === String(item.signal_key));
+      // Conserver le résultat final local s'il est plus récent que le statut distant.
+      const localFinal = localItem && localItem.result && localItem.result !== 'EN COURS';
+      const remoteFinal = item.result && item.result !== 'EN COURS';
       merged.set(item.signal_key, {
         key: item.signal_key,
         signal: item.signal,
@@ -345,21 +349,41 @@ async function syncSignalHistory(){
         target: item.take_profit,
         barTime: item.bar_time,
         createdAt: item.created_at,
-        result: item.result
+        result: localFinal || !remoteFinal ? (localItem?.result || item.result) : item.result,
+        closedAt: localFinal ? localItem.closedAt : undefined
       });
     });
 
     local.forEach(item => {
-      if(!merged.has(item.key)){
-        merged.set(item.key, item);
-      }
+      if(!merged.has(item.key)) merged.set(item.key, item);
     });
 
-    writeSignalHistory(
-      Array.from(merged.values()).slice(0,100)
-    );
-
+    const mergedItems = Array.from(merged.values()).slice(0,100);
+    writeSignalHistory(mergedItems);
     renderSignalHistory();
+
+    // Publier les résultats clôturés vers Supabase pour les retrouver sur les autres appareils.
+    for (const item of mergedItems) {
+      if (!item.key || !item.result || item.result === 'EN COURS') continue;
+      const remoteItem = remote.find(x => String(x.signal_key) === String(item.key));
+      if (remoteItem && remoteItem.result !== item.result) {
+        const updateResponse = await fetch(
+          base + '?signal_key=eq.' + encodeURIComponent(String(item.key)),
+          {
+            method: 'PATCH',
+            headers: {
+              ...headers,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify({result:item.result})
+          }
+        );
+        if (!updateResponse.ok) {
+          console.warn('Résultat non synchronisé pour', item.key, await updateResponse.text());
+        }
+      }
+    }
 
   } catch(error) {
     console.error('Supabase synchronisation:', error);
