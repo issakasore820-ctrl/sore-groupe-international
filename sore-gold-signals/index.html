@@ -23,6 +23,13 @@
   <div class="panel metric"><small>Taux de réussite*</small><strong id="statsWinRate">—</strong></div>
  </div>
  <p class="muted">*Calculé uniquement sur les signaux clôturés gagnants ou perdants : gagnants ÷ (gagnants + perdants). Les signaux ambigus et en cours sont exclus.</p>
+ <h3>Détail des performances</h3>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">
+  <div class="panel metric"><small>BUY gagnants / perdants</small><strong id="statsBuy">0 / 0</strong></div>
+  <div class="panel metric"><small>SELL gagnants / perdants</small><strong id="statsSell">0 / 0</strong></div>
+  <div class="panel metric"><small>Pertes par Stop Loss</small><strong id="statsStopLoss">0</strong></div>
+ </div>
+ <p class="muted" id="lossAnalysis">Les pertes seront ventilées par direction après clôture des signaux.</p>
  <div id="signalHistory" class="muted">Aucun signal enregistré pour le moment.</div>
  <button type="button" id="clearHistory" class="secondary" style="margin-top:12px">Effacer cet historique sur cet appareil</button>
  <p class="muted"Historique des signaux synchronisé avec la base de données SORE GOLD SIGNALS et partagé entre les visiteurs. : il n'est pas partagé avec les autres visiteurs et peut disparaître si les données du navigateur sont effacées. Ce suivi indicatif ne reproduit pas l'exécution réelle d'un ordre chez un courtier.</p>
@@ -217,10 +224,21 @@ function renderSignalHistory(){
  const losses=items.filter(x=>String(x.result||'').startsWith('PERTE')).length;
  const ambiguous=items.filter(x=>String(x.result||'').startsWith('AMBIGU')).length;
  const open=items.filter(x=>!x.result||x.result==='EN COURS').length;
+ const buyWins=items.filter(x=>x.signal==='BUY'&&String(x.result||'').startsWith('GAIN')).length;
+ const buyLosses=items.filter(x=>x.signal==='BUY'&&String(x.result||'').startsWith('PERTE')).length;
+ const sellWins=items.filter(x=>x.signal==='SELL'&&String(x.result||'').startsWith('GAIN')).length;
+ const sellLosses=items.filter(x=>x.signal==='SELL'&&String(x.result||'').startsWith('PERTE')).length;
+ const slLosses=items.filter(x=>String(x.result||'').includes('SL touché')).length;
  const setStat=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
  setStat('statsTotal',items.length);setStat('statsWins',wins);setStat('statsLosses',losses);
  setStat('statsAmbiguous',ambiguous);setStat('statsOpen',open);
  setStat('statsWinRate',(wins+losses)>0?Math.round(wins/(wins+losses)*100)+'%':'—');
+ setStat('statsBuy',buyWins+' / '+buyLosses);setStat('statsSell',sellWins+' / '+sellLosses);
+ setStat('statsStopLoss',slLosses);
+ const analysis=document.getElementById('lossAnalysis');
+ if(analysis) analysis.textContent=losses
+  ? 'Pertes constatées : BUY '+buyLosses+', SELL '+sellLosses+'. '+slLosses+' perte(s) sont explicitement marquées « SL touché ». Ce relevé décrit le déclencheur technique, pas la cause fondamentale du mouvement.'
+  : 'Aucune perte clôturée pour le moment.';
  host.innerHTML='';
  if(!items.length){host.textContent='Aucun signal enregistré pour le moment.';return;}
  const table=document.createElement('div');
