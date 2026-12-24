@@ -149,11 +149,14 @@ async function updateAutomaticSignal(){
   const score=Object.entries(sides).reduce((sum,[tf,side])=>sum+(side==='BUY'?weights[tf]:side==='SELL'?-weights[tf]:0),0);
   const strengthPct=Math.round(Math.abs(score)/9*100);
   let signal='ATTENTE', level='', reason='Tendances non suffisamment alignées : attendre une meilleure configuration.';
-  // Filtre renforcé : M5 et M15 doivent confirmer la même direction,
-  // H1 ou H4 doit être d'accord, et le RSI doit éviter les zones extrêmes.
+  // Filtre BUY temporairement plus strict après les pertes observées :
+  // les quatre unités M5/M15/H1/H4 doivent être haussières et le RSI
+  // doit rester dans une zone de momentum modérée. Cela réduit les entrées,
+  // sans garantir un résultat positif.
   const buyConfirmed = d5.side==='BUY' && d15.side==='BUY' &&
-    (d1.side==='BUY' || d4.side==='BUY') &&
-    rsiValue!==null && rsiValue>=50 && rsiValue<70 && score>=5;
+    d1.side==='BUY' && d4.side==='BUY' &&
+    rsiValue!==null && rsiValue>=52 && rsiValue<=65 && score===9;
+  // Le filtre SELL reste inchangé pendant la période de test.
   const sellConfirmed = d5.side==='SELL' && d15.side==='SELL' &&
     (d1.side==='SELL' || d4.side==='SELL') &&
     rsiValue!==null && rsiValue>30 && rsiValue<=50 && score<=-5;
@@ -171,7 +174,9 @@ async function updateAutomaticSignal(){
     signal='ATTENTE';level='';
     reason='Signal '+(buyConfirmed?'BUY':'SELL')+' déjà publié récemment : attente de confirmation.';
    }else{
-    reason='Confluence confirmée '+level.toLowerCase()+' en '+signal+'. M5, M15 et au moins H1/H4 sont alignés ; RSI dans une zone filtrée.';
+    reason=signal==='BUY'
+     ? 'BUY autorisé uniquement avec M5, M15, H1 et H4 haussiers et RSI entre 52 et 65. Filtre strict de prudence.'
+     : 'Confluence confirmée '+level.toLowerCase()+' en SELL. M5, M15 et au moins H1/H4 sont alignés ; RSI dans une zone filtrée.';
    }
   }
   put('trendM5',d5.side); put('trendM15',d15.side);
