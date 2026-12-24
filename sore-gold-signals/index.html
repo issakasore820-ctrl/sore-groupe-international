@@ -13,6 +13,16 @@
  <h2>Historique des signaux</h2>
  <p class="muted">Les signaux confirmés BUY/SELL sont enregistrés sur cet appareil. Le résultat est évalué à partir des bougies M5 clôturées après le signal ; si Stop Loss et Take Profit sont touchés dans la même bougie, le résultat est marqué ambigu.</p>
  <div class="row"><span>Enregistrements conservés</span><b id="historyCount">0</b></div>
+ <h3>Statistiques des signaux</h3>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0 18px">
+  <div class="panel metric"><small>Total</small><strong id="statsTotal">0</strong></div>
+  <div class="panel metric"><small>Gagnants</small><strong id="statsWins" class="up">0</strong></div>
+  <div class="panel metric"><small>Perdants</small><strong id="statsLosses" class="down">0</strong></div>
+  <div class="panel metric"><small>Ambigus</small><strong id="statsAmbiguous">0</strong></div>
+  <div class="panel metric"><small>En cours</small><strong id="statsOpen">0</strong></div>
+  <div class="panel metric"><small>Taux de réussite*</small><strong id="statsWinRate">—</strong></div>
+ </div>
+ <p class="muted">*Calculé uniquement sur les signaux clôturés gagnants ou perdants : gagnants ÷ (gagnants + perdants). Les signaux ambigus et en cours sont exclus.</p>
  <div id="signalHistory" class="muted">Aucun signal enregistré pour le moment.</div>
  <button type="button" id="clearHistory" class="secondary" style="margin-top:12px">Effacer cet historique sur cet appareil</button>
  <p class="muted"Historique des signaux synchronisé avec la base de données SORE GOLD SIGNALS et partagé entre les visiteurs. : il n'est pas partagé avec les autres visiteurs et peut disparaître si les données du navigateur sont effacées. Ce suivi indicatif ne reproduit pas l'exécution réelle d'un ordre chez un courtier.</p>
@@ -203,6 +213,14 @@ function renderSignalHistory(){
  const host=document.getElementById('signalHistory'); if(!host)return;
  const items=readSignalHistory();
  const count=document.getElementById('historyCount');if(count)count.textContent=String(items.length);
+ const wins=items.filter(x=>String(x.result||'').startsWith('GAIN')).length;
+ const losses=items.filter(x=>String(x.result||'').startsWith('PERTE')).length;
+ const ambiguous=items.filter(x=>String(x.result||'').startsWith('AMBIGU')).length;
+ const open=items.filter(x=>!x.result||x.result==='EN COURS').length;
+ const setStat=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
+ setStat('statsTotal',items.length);setStat('statsWins',wins);setStat('statsLosses',losses);
+ setStat('statsAmbiguous',ambiguous);setStat('statsOpen',open);
+ setStat('statsWinRate',(wins+losses)>0?Math.round(wins/(wins+losses)*100)+'%':'—');
  host.innerHTML='';
  if(!items.length){host.textContent='Aucun signal enregistré pour le moment.';return;}
  const table=document.createElement('div');
